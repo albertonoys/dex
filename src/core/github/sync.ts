@@ -91,7 +91,10 @@ export class GitHubSyncService {
   private storagePath: string;
 
   constructor(options: GitHubSyncServiceOptions) {
-    this.octokit = new Octokit({ auth: options.token });
+    this.octokit = new Octokit({
+      auth: options.token,
+      headers: { "X-GitHub-Api-Version": "2026-03-10" },
+    });
     this.owner = options.repo.owner;
     this.repo = options.repo.repo;
     this.labelPrefix = options.labelPrefix || "dex";

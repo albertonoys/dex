@@ -498,7 +498,10 @@ async function importGitHubIssue(
     process.exit(1);
   }
 
-  const octokit = new Octokit({ auth: token });
+  const octokit = new Octokit({
+    auth: token,
+    headers: { "X-GitHub-Api-Version": "2026-03-10" },
+  });
   const defaultRepo = getGitHubRepo();
   const parsed = parseGitHubIssueRef(issueRef, defaultRepo ?? undefined);
 
@@ -620,7 +623,10 @@ async function importAllFromGitHub(
     return;
   }
 
-  const octokit = new Octokit({ auth: token });
+  const octokit = new Octokit({
+    auth: token,
+    headers: { "X-GitHub-Api-Version": "2026-03-10" },
+  });
   const labelPrefix = config.sync?.github?.label_prefix || "dex";
 
   // Fetch all issues with dex label
