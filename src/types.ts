@@ -3,6 +3,18 @@ import { z } from "zod";
 // Maximum content length (50KB) to prevent excessive file sizes
 const MAX_CONTENT_LENGTH = 50 * 1024;
 
+export const CategoryEnum = z.enum([
+  "bug",
+  "feature",
+  "chore",
+  "refactor",
+  "docs",
+  "test",
+  "style",
+]);
+
+export type Category = z.infer<typeof CategoryEnum>;
+
 // ISO 8601 datetime that accepts timezone offsets (+00:00) in addition to Z suffix,
 // for compatibility with Python and other tools that agents may use to generate timestamps
 function flexibleDatetime() {
@@ -86,6 +98,8 @@ const TaskSchemaBase = z.object({
     .max(MAX_CONTENT_LENGTH, "Result exceeds maximum length")
     .nullable()
     .default(null),
+  branch: z.string().min(1).nullable().default(null),
+  category: CategoryEnum.nullable().default(null),
   metadata: TaskMetadataSchema.default(null),
   created_at: flexibleDatetime(),
   updated_at: flexibleDatetime(),
@@ -128,6 +142,10 @@ export const TaskSchema = z.preprocess((data) => {
     // Add default for started_at field (backward compatibility)
     if (!("started_at" in obj)) obj.started_at = null;
 
+    // Add defaults for branch and category fields (backward compatibility)
+    if (!("branch" in obj)) obj.branch = null;
+    if (!("category" in obj)) obj.category = null;
+
     return obj;
   }
   return data;
@@ -158,6 +176,8 @@ export const CreateTaskInputSchema = z.object({
     .max(100, "Priority cannot exceed 100")
     .optional(),
   blocked_by: z.array(z.string().min(1)).optional(),
+  branch: z.string().min(1).nullable().optional(),
+  category: CategoryEnum.nullable().optional(),
   // Optional fields for import/restore scenarios
   id: z.string().min(1).optional(), // Use specific ID (fails if conflict)
   completed: z.boolean().optional(),
@@ -199,6 +219,8 @@ export const UpdateTaskInputSchema = z.object({
     .max(MAX_CONTENT_LENGTH, "Result exceeds maximum length")
     .nullable()
     .optional(),
+  branch: z.string().min(1).nullable().optional(),
+  category: CategoryEnum.nullable().optional(),
   metadata: TaskMetadataSchema.nullable().optional(),
   started_at: flexibleDatetime().nullable().optional(),
   completed_at: flexibleDatetime().nullable().optional(),
@@ -217,6 +239,8 @@ export const ListTasksInputSchema = z.object({
   ready: z.boolean().optional(),
   in_progress: z.boolean().optional(), // If true, list only in-progress tasks
   archived: z.boolean().optional(), // If true, list only archived tasks
+  branch: z.string().min(1).optional(),
+  category: CategoryEnum.optional(),
 });
 
 export type ListTasksInput = z.infer<typeof ListTasksInputSchema>;

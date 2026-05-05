@@ -193,6 +193,29 @@ export function formatTaskShow(
     lines.push(""); // Blank line after header
   }
 
+  // Branch and category badges (inline after header)
+  const badges: string[] = [];
+  if (task.category) {
+    const catColor =
+      {
+        bug: colors.red,
+        feature: colors.green,
+        chore: colors.yellow,
+        refactor: colors.cyan,
+        docs: colors.blue,
+        test: colors.magenta,
+        style: colors.dim,
+      }[task.category] ?? colors.dim;
+    badges.push(`${catColor}[${task.category}]${colors.reset}`);
+  }
+  if (task.branch) {
+    badges.push(`${colors.cyan}${task.branch}${colors.reset}`);
+  }
+  if (badges.length > 0) {
+    lines.push(badges.join("  "));
+    lines.push("");
+  }
+
   // Blocked by section (incomplete blockers)
   const incompleteBlockers = blockedByTasks.filter((t) => !t.completed);
   if (incompleteBlockers.length > 0) {

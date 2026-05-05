@@ -9,6 +9,8 @@ import {
 } from "./args.js";
 import { formatTask } from "./formatting.js";
 import { getCommitInfo, verifyCommitExists } from "./git.js";
+import { CategoryEnum } from "../types.js";
+import type { Category } from "../types.js";
 
 export async function editCommand(
   args: string[],
@@ -23,6 +25,8 @@ export async function editCommand(
       parent: { hasValue: true },
       "add-blocker": { hasValue: true },
       "remove-blocker": { hasValue: true },
+      branch: { hasValue: true },
+      category: { hasValue: true },
       commit: { short: "c", hasValue: true },
       help: { short: "h", hasValue: false },
     },
@@ -45,6 +49,8 @@ ${colors.bold}OPTIONS:${colors.reset}
   --parent <id>              New parent task ID
   --add-blocker <ids>        Comma-separated task IDs to add as blockers
   --remove-blocker <ids>     Comma-separated task IDs to remove as blockers
+  --branch <name>            Set git branch (use "" to clear)
+  --category <type>          Set category: bug, feature, chore, refactor, docs, test, style (use "" to clear)
   -c, --commit <sha>         Link a git commit to the task
   -h, --help                 Show this help message
 
@@ -54,6 +60,7 @@ ${colors.bold}EXAMPLE:${colors.reset}
   dex edit abc123 --description "More details about the task"
   dex edit abc123 --add-blocker def456
   dex edit abc123 --remove-blocker def456
+  dex edit abc123 --branch feat/auth --category bug
   dex edit abc123 --commit a1b2c3d
 `);
     return;
@@ -83,6 +90,29 @@ ${colors.bold}EXAMPLE:${colors.reset}
         .map((s) => s.trim())
         .filter(Boolean)
     : undefined;
+
+  // Branch: empty string means clear, otherwise set
+  const branchRaw = getStringFlag(flags, "branch");
+  const branch =
+    branchRaw !== undefined ? (branchRaw === "" ? null : branchRaw) : undefined;
+
+  // Category: empty string means clear, otherwise validate
+  const categoryRaw = getStringFlag(flags, "category");
+  let category: Category | null | undefined;
+  if (categoryRaw !== undefined) {
+    if (categoryRaw === "") {
+      category = null;
+    } else {
+      const result = CategoryEnum.safeParse(categoryRaw);
+      if (!result.success) {
+        console.error(
+          `${colors.red}Error:${colors.reset} Invalid category "${categoryRaw}". Valid values: ${CategoryEnum.options.join(", ")}`,
+        );
+        process.exit(1);
+      }
+      category = result.data;
+    }
+  }
 
   const commitSha = getStringFlag(flags, "commit");
 
@@ -126,6 +156,8 @@ ${colors.bold}EXAMPLE:${colors.reset}
       priority: parseIntFlag(flags, "priority"),
       add_blocked_by: addBlockedBy,
       remove_blocked_by: removeBlockedBy,
+      branch,
+      category,
       metadata,
     });
 

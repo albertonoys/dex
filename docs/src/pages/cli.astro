@@ -44,17 +44,20 @@ dex status --json      # Output as JSON`}
       <li><code>-p, --priority &lt;n&gt;</code> — Lower = higher priority (default: 1)</li>
       <li><code>-b, --blocked-by &lt;ids&gt;</code> — Comma-separated task IDs that block this task</li>
       <li><code>--parent &lt;id&gt;</code> — Parent task ID (creates subtask)</li>
+      <li><code>--branch &lt;name&gt;</code> — Git branch (auto-detected from current branch)</li>
+      <li><code>--no-branch</code> — Skip auto-detection of branch</li>
+      <li><code>--category &lt;type&gt;</code> — Category: bug, feature, chore, refactor, docs, test, style</li>
     </ul>
     <Terminal title="Terminal">
       <Code
         code={`dex create "Add JWT authentication" \\
   --description "Implement JWT middleware for route protection..."
 
-dex create "Fix login bug"
+dex create "Fix login bug" --category bug
 
 dex create "Deploy to production" --blocked-by abc123
 
-dex create "Add token refresh" --parent abc123`}
+dex create "Add token refresh" --parent abc123 --branch feat/auth`}
         lang="bash"
         theme="vitesse-black"
       />
@@ -73,6 +76,8 @@ dex create "Add token refresh" --parent abc123`}
       <li><code>-i, --in-progress</code> — Only in-progress tasks</li>
       <li><code>--query &lt;text&gt;</code> — Search in name/description</li>
       <li><code>--issue &lt;number&gt;</code> — Find task by GitHub issue number</li>
+      <li><code>--branch &lt;name&gt;</code> — Filter tasks by git branch</li>
+      <li><code>--category &lt;type&gt;</code> — Filter tasks by category</li>
       <li><code>--flat</code> — Plain list instead of tree</li>
     </ul>
     <p><strong>Indicators:</strong></p>
@@ -80,6 +85,7 @@ dex create "Add token refresh" --parent abc123`}
       <li><code>[>]</code> — Task is in progress (blue)</li>
       <li><code>[B: xyz]</code> — Task is blocked by task xyz</li>
       <li><code>[GH-42]</code> — Task is linked to GitHub issue #42</li>
+      <li><code>[bug]</code>, <code>[feature]</code>, ... — Task category</li>
     </ul>
     <Terminal title="Terminal">
       <Code
@@ -87,7 +93,9 @@ dex create "Add token refresh" --parent abc123`}
 dex list --all
 dex list --ready
 dex list --query "login"
-dex list --issue 42`}
+dex list --issue 42
+dex list --branch feat/auth
+dex list --category bug`}
         lang="bash"
         theme="vitesse-black"
       />
@@ -163,10 +171,13 @@ dex complete abc123 --result "Planning complete, no code changes" --no-commit`}
       <li><code>-d, --description</code> — Updated description</li>
       <li><code>--add-blocker &lt;id&gt;</code> — Add blocking dependency</li>
       <li><code>--remove-blocker &lt;id&gt;</code> — Remove blocking dependency</li>
+      <li><code>--branch &lt;name&gt;</code> — Set git branch (use "" to clear)</li>
+      <li><code>--category &lt;type&gt;</code> — Set category (use "" to clear)</li>
     </ul>
     <Terminal title="Terminal">
       <Code
         code={`dex edit abc123 -n "Updated name"
+dex edit abc123 --branch feat/auth --category bug
 dex edit abc123 --add-blocker xyz789
 dex edit abc123 --remove-blocker xyz789`}
         lang="bash"

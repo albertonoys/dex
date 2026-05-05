@@ -18,6 +18,8 @@ import { printGroupedTasks } from "./tree-display.js";
 import { getGitHubIssueNumber } from "../core/github/index.js";
 import { getIncompleteBlockerIds } from "../core/task-relationships.js";
 import { TaskService } from "../core/task-service.js";
+import { CategoryEnum } from "../types.js";
+import type { Category } from "../types.js";
 
 // Max name length for list view (to keep tree readable)
 const LIST_NAME_MAX_LENGTH = 60;
@@ -105,6 +107,8 @@ export async function listCommand(
       "in-progress": { short: "i", hasValue: false },
       issue: { hasValue: true },
       commit: { hasValue: true },
+      branch: { hasValue: true },
+      category: { hasValue: true },
       json: { hasValue: false },
       help: { short: "h", hasValue: false },
     },
@@ -131,6 +135,8 @@ ${colors.bold}OPTIONS:${colors.reset}
   -f, --flat                 Show flat list instead of tree view
   --issue <number>           Find task by GitHub issue number
   --commit <sha>             Find task by commit SHA (prefix match)
+  --branch <name>            Filter tasks by git branch
+  --category <type>          Filter tasks by category (bug, feature, chore, etc.)
   --json                     Output as JSON
   -h, --help                 Show this help message
 
@@ -138,6 +144,7 @@ ${colors.bold}INDICATORS:${colors.reset}
   [B: xyz]                   Task is blocked by task xyz
   [B: 2]                     Task is blocked by 2 tasks
   [GH-42]                    Task is linked to GitHub issue #42
+  [bug], [feature], ...      Task category
   (ARCHIVED)                 Task is archived
 
 ${colors.bold}EXAMPLES:${colors.reset}
@@ -152,6 +159,8 @@ ${colors.bold}EXAMPLES:${colors.reset}
   dex list --in-progress     # Show tasks currently in progress
   dex list --issue 42        # Find task linked to GitHub issue #42
   dex list --commit abc123   # Find task linked to commit abc123
+  dex list --branch feat/auth # Filter by branch
+  dex list --category bug    # Filter by category
   dex list --json | jq '.'   # Output JSON for scripting
 `);
     return;
@@ -201,9 +210,26 @@ ${colors.bold}EXAMPLES:${colors.reset}
   // Metadata filters
   const issueFilter = parseIntFlag(flags, "issue");
   const commitFilter = getStringFlag(flags, "commit");
+  const branchFilter = getStringFlag(flags, "branch");
+  const categoryFilterStr = getStringFlag(flags, "category");
+  let categoryFilter: Category | undefined;
+  if (categoryFilterStr) {
+    const result = CategoryEnum.safeParse(categoryFilterStr);
+    if (!result.success) {
+      console.error(
+        `${colors.red}Error:${colors.reset} Invalid category "${categoryFilterStr}". Valid values: ${CategoryEnum.options.join(", ")}`,
+      );
+      process.exit(1);
+    }
+    categoryFilter = result.data;
+  }
 
   // When using metadata filters, always search all tasks
-  const needsAllTasks = issueFilter !== undefined || commitFilter !== undefined;
+  const needsAllTasks =
+    issueFilter !== undefined ||
+    commitFilter !== undefined ||
+    branchFilter !== undefined ||
+    categoryFilter !== undefined;
 
   let tasks = await service.list({
     all: getBooleanFlag(flags, "all") || needsAllTasks || undefined,
@@ -212,6 +238,8 @@ ${colors.bold}EXAMPLES:${colors.reset}
     blocked: getBooleanFlag(flags, "blocked") || undefined,
     ready: getBooleanFlag(flags, "ready") || undefined,
     in_progress: getBooleanFlag(flags, "in-progress") || undefined,
+    branch: branchFilter,
+    category: categoryFilter,
   });
 
   // Filter by GitHub issue number
@@ -272,7 +300,9 @@ ${colors.bold}EXAMPLES:${colors.reset}
     getBooleanFlag(flags, "ready") ||
     getBooleanFlag(flags, "in-progress") ||
     issueFilter !== undefined ||
-    commitFilter !== undefined;
+    commitFilter !== undefined ||
+    branchFilter !== undefined ||
+    categoryFilter !== undefined;
 
   // Use flat mode only when explicitly requested
   const useFlat = getBooleanFlag(flags, "flat");

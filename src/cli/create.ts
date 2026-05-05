@@ -8,6 +8,9 @@ import {
   parseIntFlag,
 } from "./args.js";
 import { formatTaskShow } from "./show.js";
+import { getCurrentBranch } from "./git.js";
+import { CategoryEnum } from "../types.js";
+import type { Category } from "../types.js";
 
 export async function createCommand(
   args: string[],
@@ -21,6 +24,9 @@ export async function createCommand(
       priority: { short: "p", hasValue: true },
       parent: { hasValue: true },
       "blocked-by": { short: "b", hasValue: true },
+      branch: { hasValue: true },
+      category: { hasValue: true },
+      "no-branch": { hasValue: false },
       help: { short: "h", hasValue: false },
     },
     "create",
@@ -39,6 +45,9 @@ ${colors.bold}OPTIONS:${colors.reset}
   -p, --priority <n>         Priority level (lower = higher priority, default: 1)
   --parent <id>              Parent task ID (creates subtask)
   -b, --blocked-by <ids>     Comma-separated task IDs that block this task
+  --branch <name>            Git branch (auto-detected from current branch)
+  --no-branch                Skip auto-detection of branch
+  --category <type>          Category: bug, feature, chore, refactor, docs, test, style
   -h, --help                 Show this help message
 
 ${colors.bold}EXAMPLES:${colors.reset}
@@ -47,6 +56,7 @@ ${colors.bold}EXAMPLES:${colors.reset}
   dex create "Write tests" --description "Cover auth module" -p 2
   dex create "Subtask" --description "Part of bigger task" --parent abc123
   dex create "Deploy" --description "Release to prod" --blocked-by abc123,def456
+  dex create "Fix auth" --category bug --branch feat/auth
 `);
     return;
   }
@@ -70,6 +80,25 @@ ${colors.bold}EXAMPLES:${colors.reset}
         .filter(Boolean)
     : undefined;
 
+  // Branch: explicit flag > auto-detect from git (unless --no-branch)
+  const explicitBranch = getStringFlag(flags, "branch");
+  const noBranch = getBooleanFlag(flags, "no-branch");
+  const branch = explicitBranch ?? (noBranch ? undefined : getCurrentBranch());
+
+  // Category: validate against enum
+  const categoryStr = getStringFlag(flags, "category");
+  let category: Category | undefined;
+  if (categoryStr) {
+    const result = CategoryEnum.safeParse(categoryStr);
+    if (!result.success) {
+      console.error(
+        `${colors.red}Error:${colors.reset} Invalid category "${categoryStr}". Valid values: ${CategoryEnum.options.join(", ")}`,
+      );
+      process.exit(1);
+    }
+    category = result.data;
+  }
+
   const service = createService(options);
   try {
     const task = await service.create({
@@ -78,6 +107,8 @@ ${colors.bold}EXAMPLES:${colors.reset}
       parent_id: getStringFlag(flags, "parent"),
       priority: parseIntFlag(flags, "priority"),
       blocked_by: blockedBy,
+      branch,
+      category,
     });
 
     // Fetch related info for richer output

@@ -309,6 +309,8 @@ export class TaskService {
       priority: input.priority ?? 1,
       completed: input.completed ?? false,
       result: input.result ?? null,
+      branch: input.branch ?? null,
+      category: input.category ?? null,
       metadata: input.metadata ?? null,
       created_at: input.created_at ?? now,
       updated_at: input.updated_at ?? now,
@@ -420,6 +422,8 @@ export class TaskService {
       task.completed = input.completed;
     }
     if (input.result !== undefined) task.result = input.result;
+    if (input.branch !== undefined) task.branch = input.branch;
+    if (input.category !== undefined) task.category = input.category;
     if (input.started_at !== undefined) task.started_at = input.started_at;
     if (input.metadata !== undefined) {
       task.metadata = input.metadata;
@@ -618,6 +622,15 @@ export class TaskService {
     // Filter by in-progress status: tasks that have been started but not completed
     if (input.in_progress === true) {
       tasks = tasks.filter(isInProgress);
+    }
+
+    if (input.branch) {
+      const b = input.branch.toLowerCase();
+      tasks = tasks.filter((t) => t.branch?.toLowerCase() === b);
+    }
+
+    if (input.category) {
+      tasks = tasks.filter((t) => t.category === input.category);
     }
 
     return tasks.toSorted((a, b) => a.priority - b.priority);

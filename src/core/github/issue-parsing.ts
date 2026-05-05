@@ -452,6 +452,8 @@ function parseDetailsBlockWithContext(
     priority: metadata.priority ?? 1,
     completed: metadata.completed ?? isCompleted,
     result,
+    branch: null,
+    category: null,
     metadata: metadata.commit ? { commit: metadata.commit } : null,
     created_at: metadata.created_at ?? new Date().toISOString(),
     updated_at: metadata.updated_at ?? new Date().toISOString(),

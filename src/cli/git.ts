@@ -19,6 +19,11 @@ function gitExec(command: string): string | undefined {
   }
 }
 
+export function getCurrentBranch(): string | undefined {
+  const branch = gitExec("git rev-parse --abbrev-ref HEAD");
+  return branch && branch !== "HEAD" ? branch : undefined;
+}
+
 export function verifyCommitExists(sha: string): boolean {
   return gitExec(`git rev-parse --verify ${sha}^{commit}`) !== undefined;
 }

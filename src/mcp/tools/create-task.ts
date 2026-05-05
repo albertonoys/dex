@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { TaskService } from "../../core/task-service.js";
 import type { CreateTaskInput } from "../../types.js";
+import { CategoryEnum } from "../../types.js";
 import type { McpToolResponse } from "./response.js";
 import { jsonResponse } from "./response.js";
 
@@ -44,6 +45,14 @@ export const CreateTaskArgsSchema = z.object({
     .describe(
       "Array of task IDs that must be completed before this task can be started. Creates bidirectional blocking relationships.",
     ),
+  branch: z
+    .string()
+    .min(1)
+    .optional()
+    .describe("Git branch associated with this task"),
+  category: CategoryEnum.optional().describe(
+    "Task category: bug, feature, chore, refactor, docs, test, style",
+  ),
 });
 
 export async function handleCreateTask(

@@ -16,6 +16,8 @@ const createTask = (overrides: Partial<Task> = {}): Task => ({
   priority: 1,
   completed: false,
   result: null,
+  branch: null,
+  category: null,
   metadata: null,
   created_at: "2024-01-01T00:00:00.000Z",
   updated_at: "2024-01-01T00:00:00.000Z",

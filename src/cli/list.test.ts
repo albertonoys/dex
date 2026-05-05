@@ -477,4 +477,49 @@ describe("list command", () => {
       expect(out).toContain("Second archived");
     });
   });
+
+  describe("branch and category filters", () => {
+    it("filters by branch", async () => {
+      await runCli(
+        ["create", "Auth task", "--branch", "feat/auth", "--no-branch"],
+        { storage },
+      );
+      output.stdout.length = 0;
+      await runCli(
+        ["create", "Other task", "--branch", "feat/other", "--no-branch"],
+        { storage },
+      );
+      output.stdout.length = 0;
+
+      await runCli(["list", "--branch", "feat/auth"], { storage });
+      const out = output.stdout.join("\n");
+      expect(out).toContain("Auth task");
+      expect(out).not.toContain("Other task");
+    });
+
+    it("filters by category", async () => {
+      await runCli(["create", "Bug task", "--category", "bug", "--no-branch"], {
+        storage,
+      });
+      output.stdout.length = 0;
+      await runCli(
+        ["create", "Feature task", "--category", "feature", "--no-branch"],
+        { storage },
+      );
+      output.stdout.length = 0;
+
+      await runCli(["list", "--category", "bug"], { storage });
+      const out = output.stdout.join("\n");
+      expect(out).toContain("Bug task");
+      expect(out).not.toContain("Feature task");
+    });
+
+    it("rejects invalid category filter", async () => {
+      await expect(
+        runCli(["list", "--category", "invalid"], { storage }),
+      ).rejects.toThrow("process.exit");
+
+      expect(output.stderr.join("\n")).toContain("Invalid category");
+    });
+  });
 });

@@ -16,6 +16,7 @@ ${colors.bold}COMMANDS:${colors.reset}
   mcp                              Start MCP server (stdio)
   status                           Show dashboard overview (default)
   create "name" [--description "..."]  Create task
+  create --category bug --branch x   Create with category and branch
   add                                   Alias for create command
   list, ls                         List all pending tasks (tree view)
   list --flat                      List without tree hierarchy
@@ -23,6 +24,8 @@ ${colors.bold}COMMANDS:${colors.reset}
   list --archived                  List archived tasks
   list --in-progress               List only in-progress tasks
   list --query "login"             Search name/description
+  list --branch <name>             Filter by git branch
+  list --category <type>           Filter by category
   list --json                      Output as JSON (for scripts)
   show <id>...                     View task details (truncated)
   show <id> --expand               Show ancestor descriptions in tree
@@ -63,6 +66,8 @@ ${colors.bold}GLOBAL OPTIONS:${colors.reset}
 ${colors.bold}COMMAND OPTIONS:${colors.reset}
   -p, --priority <n>               Task priority (lower = higher priority)
   --parent <id>                    Parent task (creates subtask)
+  --branch <name>                  Git branch (auto-detected on create)
+  --category <type>                Category: bug, feature, chore, refactor, docs, test, style
   --json                           Output as JSON (list, show)
 
 ${colors.bold}ENVIRONMENT:${colors.reset}

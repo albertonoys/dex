@@ -37,6 +37,8 @@ function createTask(overrides: Partial<Task> = {}): Task {
     completed: false,
     priority: 1,
     result: null,
+    branch: null,
+    category: null,
     metadata: null,
     created_at: now,
     updated_at: now,

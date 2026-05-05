@@ -13,6 +13,7 @@ export const colors = {
   green: useColors ? "\x1b[32m" : "",
   yellow: useColors ? "\x1b[33m" : "",
   blue: useColors ? "\x1b[34m" : "",
+  magenta: useColors ? "\x1b[35m" : "",
   cyan: useColors ? "\x1b[36m" : "",
 };
 

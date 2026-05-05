@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { TaskService } from "../../core/task-service.js";
 import type { UpdateTaskInput } from "../../types.js";
+import { CategoryEnum } from "../../types.js";
 import type { McpToolResponse } from "./response.js";
 import { jsonResponse } from "./response.js";
 
@@ -71,6 +72,17 @@ export const UpdateTaskArgsSchema = z.object({
     .url()
     .optional()
     .describe("URL to the commit (e.g., GitHub commit URL)"),
+  branch: z
+    .string()
+    .min(1)
+    .nullable()
+    .optional()
+    .describe("Git branch associated with this task (null to clear)"),
+  category: CategoryEnum.nullable()
+    .optional()
+    .describe(
+      "Task category: bug, feature, chore, refactor, docs, test, style (null to clear)",
+    ),
   delete: z.boolean().optional().describe("Set to true to delete the task"),
   add_blocked_by: z
     .array(z.string().min(1))

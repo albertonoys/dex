@@ -370,4 +370,40 @@ describe("edit command", () => {
     const out = output.stdout.join("\n");
     expect(out).toContain("--commit");
   });
+
+  it("sets branch on a task", async () => {
+    await runCli(["create", "Test task", "--no-branch"], { storage });
+    const taskId = output.stdout.join("\n").match(TASK_ID_REGEX)?.[1];
+    output.stdout.length = 0;
+
+    await runCli(["edit", taskId!, "--branch", "feat/auth"], { storage });
+
+    const store = await storage.readAsync();
+    const task = store.tasks.find((t) => t.id === taskId);
+    expect(task?.branch).toBe("feat/auth");
+  });
+
+  it("sets category on a task", async () => {
+    await runCli(["create", "Test task", "--no-branch"], { storage });
+    const taskId = output.stdout.join("\n").match(TASK_ID_REGEX)?.[1];
+    output.stdout.length = 0;
+
+    await runCli(["edit", taskId!, "--category", "feature"], { storage });
+
+    const store = await storage.readAsync();
+    const task = store.tasks.find((t) => t.id === taskId);
+    expect(task?.category).toBe("feature");
+  });
+
+  it("rejects invalid category on edit", async () => {
+    await runCli(["create", "Test task", "--no-branch"], { storage });
+    const taskId = output.stdout.join("\n").match(TASK_ID_REGEX)?.[1];
+    output.stdout.length = 0;
+
+    await expect(
+      runCli(["edit", taskId!, "--category", "invalid"], { storage }),
+    ).rejects.toThrow("process.exit");
+
+    expect(output.stderr.join("\n")).toContain("Invalid category");
+  });
 });

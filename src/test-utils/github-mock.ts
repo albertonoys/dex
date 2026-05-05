@@ -341,6 +341,8 @@ export function createTask(overrides: Partial<Task> = {}): Task {
     priority: 1,
     completed: false,
     result: null,
+    branch: null,
+    category: null,
     metadata: null,
     created_at: new Date().toISOString(),
     updated_at: new Date().toISOString(),

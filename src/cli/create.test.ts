@@ -162,4 +162,52 @@ describe("create command", () => {
     expect(task.created_at).toBeTruthy();
     expect(task.updated_at).toBeTruthy();
   });
+
+  it("creates a task with explicit branch", async () => {
+    await runCli(["create", "Branch task", "--branch", "feat/auth"], {
+      storage: fixture.storage,
+    });
+
+    const tasks = await fixture.storage.readAsync();
+    expect(tasks.tasks[0].branch).toBe("feat/auth");
+  });
+
+  it("creates a task with category", async () => {
+    await runCli(["create", "Bug task", "--category", "bug"], {
+      storage: fixture.storage,
+    });
+
+    const tasks = await fixture.storage.readAsync();
+    expect(tasks.tasks[0].category).toBe("bug");
+  });
+
+  it("creates a task with both branch and category", async () => {
+    await runCli(
+      ["create", "Full task", "--branch", "fix/login", "--category", "bug"],
+      { storage: fixture.storage },
+    );
+
+    const tasks = await fixture.storage.readAsync();
+    expect(tasks.tasks[0].branch).toBe("fix/login");
+    expect(tasks.tasks[0].category).toBe("bug");
+  });
+
+  it("rejects invalid category", async () => {
+    await expect(
+      runCli(["create", "Bad task", "--category", "invalid"], {
+        storage: fixture.storage,
+      }),
+    ).rejects.toThrow("process.exit");
+
+    expect(fixture.output.stderr.join("\n")).toContain("Invalid category");
+  });
+
+  it("skips branch auto-detection with --no-branch", async () => {
+    await runCli(["create", "No branch task", "--no-branch"], {
+      storage: fixture.storage,
+    });
+
+    const tasks = await fixture.storage.readAsync();
+    expect(tasks.tasks[0].branch).toBeNull();
+  });
 });

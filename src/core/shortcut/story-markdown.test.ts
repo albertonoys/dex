@@ -19,6 +19,8 @@ function createTestTask(overrides: Partial<Task> = {}): Task {
     priority: 1,
     completed: false,
     result: null,
+    branch: null,
+    category: null,
     metadata: null,
     created_at: DEFAULT_TIMESTAMP,
     updated_at: DEFAULT_TIMESTAMP,

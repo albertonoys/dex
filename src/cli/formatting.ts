@@ -7,6 +7,7 @@ export interface FormatTaskOptions {
   truncateName?: number;
   blockedByIds?: string[]; // IDs of incomplete tasks blocking this one
   githubIssue?: number; // GitHub issue number if linked (directly or via ancestor)
+  showBranch?: boolean; // Show branch indicator (default: false in list, shown in verbose)
 }
 
 export interface TaskStatusDisplay {
@@ -130,6 +131,16 @@ export function truncateText(text: string, maxLength: number): string {
   return text.slice(0, maxLength - 3) + "...";
 }
 
+const CATEGORY_COLORS: Record<string, string> = {
+  bug: colors.red,
+  feature: colors.green,
+  chore: colors.yellow,
+  refactor: colors.cyan,
+  docs: colors.blue,
+  test: colors.magenta,
+  style: colors.dim,
+};
+
 export function formatTask(
   task: Task,
   options: FormatTaskOptions = {},
@@ -166,9 +177,16 @@ export function formatTask(
     githubIndicator = ` ${colors.blue}[GH-${githubIssue}]${colors.reset}`;
   }
 
+  // Show category indicator
+  let categoryIndicator = "";
+  if (task.category) {
+    const catColor = CATEGORY_COLORS[task.category] ?? colors.dim;
+    categoryIndicator = ` ${catColor}[${task.category}]${colors.reset}`;
+  }
+
   const name = truncateName ? truncateText(task.name, truncateName) : task.name;
 
-  let output = `${treePrefix}${statusColor}${statusIcon}${colors.reset} ${colors.bold}${task.id}${colors.reset}${priority}${blockedIndicator}${githubIndicator}: ${name}${completionAge}`;
+  let output = `${treePrefix}${statusColor}${statusIcon}${colors.reset} ${colors.bold}${task.id}${colors.reset}${priority}${blockedIndicator}${githubIndicator}${categoryIndicator}: ${name}${completionAge}`;
 
   if (verbose) {
     const labelWidth = 12;
@@ -179,6 +197,9 @@ export function formatTask(
     output += `\n${verbosePrefix}  ${"Description:".padEnd(labelWidth)} ${task.description}`;
     if (task.result) {
       output += `\n${verbosePrefix}  ${"Result:".padEnd(labelWidth)} ${colors.green}${task.result}${colors.reset}`;
+    }
+    if (task.branch) {
+      output += `\n${verbosePrefix}  ${"Branch:".padEnd(labelWidth)} ${colors.cyan}${task.branch}${colors.reset}`;
     }
     if (task.metadata?.commit) {
       output += `\n${verbosePrefix}  ${"Commit:".padEnd(labelWidth)} ${colors.cyan}${task.metadata.commit.sha}${colors.reset}`;
